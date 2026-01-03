@@ -1,0 +1,174 @@
+{% load django_bootstrap5 %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inscription</title>
+    {% bootstrap_css %}
+    {% bootstrap_javascript %}
+    <style>
+        .auth-container {
+            max-width: 500px;
+            margin: 100px auto;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            background: white;
+        }
+        .auth-title {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-weight: 600;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-label {
+            font-weight: 500;
+            color: #555;
+            margin-bottom: 8px;
+        }
+        .btn-primary {
+            width: 100%;
+            padding: 12px;
+            font-weight: 600;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            margin-top: 10px;
+        }
+        .alert {
+            border-radius: 10px;
+        }
+        .login-link {
+            text-align: center;
+            margin-top: 20px;
+            color: #666;
+        }
+        .login-link a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .login-link a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body style="background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); min-height: 100vh;">
+    <div class="auth-container">
+        <h2 class="auth-title">📝 Créer un compte</h2>
+        
+        <!-- Messages Django -->
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="post" id="registerForm">
+            {% csrf_token %}
+            
+            <!-- Champ Username -->
+            <div class="form-group">
+                <label class="form-label" for="{{ form.username.id_for_label }}">
+                    <i class="bi bi-person-fill"></i> Nom d'utilisateur
+                </label>
+                {{ form.username }}
+                <div class="form-text">Choisissez un nom unique. 3-30 caractères.</div>
+                {% if form.username.errors %}
+                    <div class="invalid-feedback d-block">
+                        {{ form.username.errors }}
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Champ Email -->
+            <div class="form-group">
+                <label class="form-label" for="{{ form.email.id_for_label }}">
+                    <i class="bi bi-envelope-fill"></i> Adresse email
+                </label>
+                {{ form.email }}
+                <div class="form-text">Nous ne partagerons jamais votre email.</div>
+                {% if form.email.errors %}
+                    <div class="invalid-feedback d-block">
+                        {{ form.email.errors }}
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Champ Password -->
+            <div class="form-group">
+                <label class="form-label" for="{{ form.password.id_for_label }}">
+                    <i class="bi bi-lock-fill"></i> Mot de passe
+                </label>
+                {{ form.password }}
+                <div class="form-text">
+                    <span id="passwordStrength" class="badge bg-secondary">Faible</span>
+                    <span id="passwordRules" class="small text-muted">
+                        Min. 8 caractères, majuscule, chiffre
+                    </span>
+                </div>
+                {% if form.password.errors %}
+                    <div class="invalid-feedback d-block">
+                        {{ form.password.errors }}
+                    </div>
+                {% endif %}
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-person-plus-fill"></i> Créer mon compte
+            </button>
+
+            <div class="login-link">
+                Déjà un compte ? <a href="{% url 'accounts:login' %}">Connectez-vous ici</a>
+            </div>
+        </form>
+    </div>
+
+    <!-- JavaScript pour validation en temps réel -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const passwordField = document.getElementById('{{ form.password.id_for_label }}');
+            const strengthBadge = document.getElementById('passwordStrength');
+            
+            if (passwordField) {
+                passwordField.addEventListener('input', function() {
+                    const password = this.value;
+                    let strength = 'Faible';
+                    let color = 'bg-danger';
+                    
+                    if (password.length >= 12 && /[A-Z]/.test(password) && 
+                        /[0-9]/.test(password) && /[^A-Za-z0-9]/.test(password)) {
+                        strength = 'Très fort';
+                        color = 'bg-success';
+                    } else if (password.length >= 10) {
+                        strength = 'Fort';
+                        color = 'bg-info';
+                    } else if (password.length >= 8) {
+                        strength = 'Moyen';
+                        color = 'bg-warning';
+                    }
+                    
+                    strengthBadge.textContent = strength;
+                    strengthBadge.className = `badge ${color}`;
+                });
+            }
+            
+            // Ajout de classes Bootstrap aux champs
+            const formInputs = document.querySelectorAll('input[type="text"], input[type="email"], input[type="password"]');
+            formInputs.forEach(input => {
+                input.classList.add('form-control');
+                input.classList.add('form-control-lg');
+            });
+        });
+    </script>
+    
+    <!-- Bootstrap Icons (optionnel) -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css">
+</body>
+</html>

@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block title %}Nouvelle Réservation{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Nouvelle Réservation</h2>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    <form method="POST">
+        {% csrf_token %}
+        <div class="mb-3">
+            <label for="id_ressource" class="form-label">Ressource</label>
+            <select name="id_ressource" class="form-select" required>
+                <option value="">-- Sélectionner --</option>
+                {% for ressource in ressources %}
+                    <option value="{{ ressource.id_ressource }}">
+                        {{ ressource.nom_ressource }} ({{ ressource.type_ressource }}) - 
+                        {% if ressource.disponible %}Disponible{% else %}Indisponible{% endif %}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label for="date_debut" class="form-label">Date début</label>
+            <input type="date" name="date_debut" class="form-control" required>
+        </div>
+
+        <div class="mb-3">
+            <label for="date_fin" class="form-label">Date fin</label>
+            <input type="date" name="date_fin" class="form-control" required>
+        </div>
+
+        <div class="mb-3">
+            <label for="statut" class="form-label">Statut</label>
+            <select name="statut" class="form-select" required>
+                <option value="EN_ATTENTE">En attente</option>
+                <option value="CONFIRMEE">Confirmée</option>
+                <option value="ANNULEE">Annulée</option>
+            </select>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Réserver</button>
+    </form>
+</div>
+{% endblock %}
